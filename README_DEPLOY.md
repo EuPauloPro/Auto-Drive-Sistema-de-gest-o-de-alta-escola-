@@ -6,8 +6,8 @@ O projeto foi preparado para ser compatível com o **Edge Runtime** do Cloudflar
 Ao criar um novo projeto no Cloudflare Pages vinculado ao seu GitHub:
 
 - **Framework Preset**: `Next.js`
-- **Build command**: `npm run build` ou `npx opennextjs-cloudflare build`
-- **Build output directory**: `.next` ou `.open-next` (O Cloudflare agora usa OpenNext automaticamente)
+- **Build command**: `npm run build:cf`
+- **Build output directory**: `.next`
 - **Node.js Version**: Recomendado `20.x` ou superior.
 
 ## 2. Variáveis de Ambiente (Environment Variables)
