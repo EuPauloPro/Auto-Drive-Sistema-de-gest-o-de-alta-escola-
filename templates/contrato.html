@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Contrato de Prestação de Serviços</title>
+    <style>
+        body { font-family: 'Times New Roman', serif; padding: 40px; line-height: 1.6; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .content { text-align: justify; }
+        .signatures { margin-top: 80px; display: flex; justify-content: space-between; }
+        .sig-line { border-top: 1px solid black; width: 250px; text-align: center; padding-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h1>
+        <p>Autoescola AutoDrive</p>
+    </div>
+
+    <div class="content">
+        <p>Pelo presente instrumento particular, de um lado a <strong>Autoescola AutoDrive</strong>, e de outro lado o(a) aluno(a) <strong>{{nome}}</strong>, portador(a) do CPF <strong>{{cpf}}</strong>, resolvem firmar o presente contrato para obtenção da CNH na categoria <strong>{{categoria}}</strong>.</p>
+        
+        <p>O valor total do curso é de <strong>R$ {{valor}}</strong>.</p>
+        
+        <p>O presente contrato tem por objeto a prestação de serviços de ensino teórico e prático para a obtenção da Carteira Nacional de Habilitação.</p>
+    </div>
+
+    <div class="signatures">
+        <div class="sig-line">Assinatura do Aluno</div>
+        <div class="sig-line">Autoescola AutoDrive</div>
+    </div>
+
+    <p style="text-align: center; margin-top: 40px;">Data: {{data}}</p>
+</body>
+</html>

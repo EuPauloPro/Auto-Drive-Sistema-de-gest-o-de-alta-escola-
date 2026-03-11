@@ -1,0 +1,2 @@
+﻿app/financeiro/parcelas/page.tsx(18,23): error TS2554: Expected 1-2 arguments, but got 0.
+lib/financeiroService.ts(243,30): error TS2339: Property 'nome_completo' does not exist on type '{ nome_completo: any; }[]'.
