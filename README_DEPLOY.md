@@ -6,8 +6,8 @@ O projeto foi preparado para ser compatível com o **Edge Runtime** do Cloudflar
 Ao criar um novo projeto no Cloudflare Pages vinculado ao seu GitHub:
 
 - **Framework Preset**: `Next.js`
-- **Build command**: `npm run build:cf` ou `next build`
-- **Build output directory**: `.next`
+- **Build command**: `npm run build` ou `npx opennextjs-cloudflare build`
+- **Build output directory**: `.next` ou `.open-next` (O Cloudflare agora usa OpenNext automaticamente)
 - **Node.js Version**: Recomendado `20.x` ou superior.
 
 ## 2. Variáveis de Ambiente (Environment Variables)
@@ -19,6 +19,6 @@ No menu **Settings > Environment variables**, adicione:
 - `NEXT_PUBLIC_ADMIN_PASSWORD`: Senha do Super Admin.
 
 ## 3. Informações Técnicas
-- Todas as rotas de API (`app/api/*`) foram configuradas com `export const runtime = 'edge'`.
-- O uso de `bcryptjs` garante compatibilidade total com o Edge Runtime (diferente da biblioteca `bcrypt` nativa).
-- O gerenciamento de sessões utiliza a biblioteca `jose`, focada em performance e Web Crypto API.
+- O projeto agora utiliza o **@opennextjs/cloudflare**, que é o novo padrão para rodar Next.js no Cloudflare.
+- O uso de `export const runtime = 'edge'` foi removido das rotas de API, pois o OpenNext lida com isso automaticamente através da flag `nodejs_compat`.
+- A compatibilidade com Node.js está ativada no arquivo `wrangler.jsonc`.
