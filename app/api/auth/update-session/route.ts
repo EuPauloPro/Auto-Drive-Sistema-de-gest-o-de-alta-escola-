@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession, createSession } from '@/lib/auth-server';
 
+export const runtime = 'edge';
+
 export async function POST(request: NextRequest) {
   try {
     const session = await getSession();

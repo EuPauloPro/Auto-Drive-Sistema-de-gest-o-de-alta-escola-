@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { getSession } from '@/lib/auth-server';
 import bcrypt from 'bcryptjs';
-import { randomUUID } from 'crypto';
+
+export const runtime = 'edge';
 
 /**
  * POST /api/admin/create-tenant-admin
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { error } = await supabase.from('usuarios').insert({
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       nome: `Admin - ${nome}`,
       email,
       senha_hash,
