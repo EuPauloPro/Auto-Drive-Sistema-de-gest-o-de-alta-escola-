@@ -4,6 +4,7 @@ import { getSession } from '@/lib/auth-server';
 import bcrypt from 'bcryptjs';
 
 export const runtime = 'edge';
+export const dynamic = 'force-dynamic';
 
 /**
  * POST /api/admin/create-tenant-admin
