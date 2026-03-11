@@ -3,6 +3,8 @@ import { supabase } from '@/lib/supabase';
 import { createSession } from '@/lib/auth-server';
 import bcrypt from 'bcryptjs';
 
+export const runtime = 'edge';
+
 export async function POST(request: NextRequest) {
   try {
     const { email, password } = await request.json();

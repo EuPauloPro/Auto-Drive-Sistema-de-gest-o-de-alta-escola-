@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
+
+export const runtime = 'edge';
 import { getSession } from '@/lib/auth-server';
 
 export async function POST(request: NextRequest) {
