@@ -10,7 +10,7 @@ import { ChevronLeft, FileText, Download } from 'lucide-react';
 import Link from 'next/link';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
-import { ContractService, DEFAULT_CONTRACT_TEMPLATE } from '@/lib/contractService';
+import { ContractService, DEFAULT_CONTRACT_TEMPLATE, DEFAULT_RESCISAO_TEMPLATE, DEFAULT_PROCURACAO_TEMPLATE } from '@/lib/contractService';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 
@@ -37,14 +37,23 @@ export default function EditarAlunoPage() {
     }
   };
 
-  const generatePDF = async () => {
+  const generatePDF = async (tipo: 'CONTRATO' | 'RESCISAO' | 'PROCURACAO' = 'CONTRATO') => {
     if (!aluno || !session?.autoescolaId) return;
     setIsGenerating(true);
     
     try {
       // 1. Buscar o template da autoescola (ou usar o padrão)
-      const templateData = await ContractService.getTemplate(session.autoescolaId);
-      const templateHtml = templateData?.conteudo_html || DEFAULT_CONTRACT_TEMPLATE;
+      const templateData = await ContractService.getTemplate(session.autoescolaId, tipo);
+      let templateHtml = templateData?.conteudo_html;
+
+      if (!templateHtml) {
+        const defaults = {
+          CONTRATO: DEFAULT_CONTRACT_TEMPLATE,
+          RESCISAO: DEFAULT_RESCISAO_TEMPLATE,
+          PROCURACAO: DEFAULT_PROCURACAO_TEMPLATE
+        };
+        templateHtml = (defaults as any)[tipo];
+      }
 
       // 2. Preparar dados para substituição
       const contractData: any = {
@@ -78,7 +87,7 @@ export default function EditarAlunoPage() {
       }
 
       // 3. Gerar o HTML final
-      const finalHtml = ContractService.generateContractHtml(templateHtml, contractData as any);
+      const finalHtml = ContractService.generateContractHtml(templateHtml!, contractData as any);
 
       // 4. Criar elemento temporário para o PDF
       const element = document.createElement('div');
@@ -94,12 +103,14 @@ export default function EditarAlunoPage() {
       const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
       
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`Contrato_${aluno.nomeCompleto.replace(/\s/g, '_')}.pdf`);
+      
+      const fileName = tipo === 'CONTRATO' ? 'Contrato' : tipo === 'RESCISAO' ? 'Termo_Rescisao' : 'Procuracao';
+      pdf.save(`${fileName}_${aluno.nomeCompleto.replace(/\s/g, '_')}.pdf`);
       
       document.body.removeChild(element);
     } catch (err) {
       console.error('Erro ao gerar PDF:', err);
-      alert('Erro ao gerar contrato. Verifique o modelo em Configurações.');
+      alert('Erro ao gerar documento. Verifique o modelo em Configurações.');
     } finally {
       setIsGenerating(false);
     }
@@ -122,18 +133,51 @@ export default function EditarAlunoPage() {
           <p className="text-slate-500">Atualize as informações de {aluno.nomeCompleto}.</p>
         </div>
         
-        <button
-          onClick={generatePDF}
-          disabled={isGenerating}
-          className="bg-slate-900 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/20 disabled:opacity-50"
-        >
-          {isGenerating ? (
-            <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></span>
-          ) : (
-            <Download className="w-5 h-5" />
-          )}
-          Gerar Contrato PDF
-        </button>
+        <div className="flex items-center gap-3">
+          <div className="relative group">
+            <button
+              disabled={isGenerating}
+              className="bg-slate-900 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/20 disabled:opacity-50"
+            >
+              {isGenerating ? (
+                <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></span>
+              ) : (
+                <Download className="w-5 h-5" />
+              )}
+              Gerar Documentos
+            </button>
+            
+            <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+              <button
+                onClick={() => generatePDF('CONTRATO')}
+                className="w-full px-5 py-4 text-left text-sm font-bold text-slate-700 hover:bg-slate-50 border-b border-slate-50 flex items-center gap-3"
+              >
+                <div className="bg-emerald-100 p-2 rounded-lg text-emerald-600">
+                  <FileText className="w-4 h-4" />
+                </div>
+                Contrato de Serviço
+              </button>
+              <button
+                onClick={() => generatePDF('RESCISAO')}
+                className="w-full px-5 py-4 text-left text-sm font-bold text-slate-700 hover:bg-slate-50 border-b border-slate-50 flex items-center gap-3"
+              >
+                <div className="bg-red-100 p-2 rounded-lg text-red-600">
+                  <FileText className="w-4 h-4" />
+                </div>
+                Termo de Rescisão
+              </button>
+              <button
+                onClick={() => generatePDF('PROCURACAO')}
+                className="w-full px-5 py-4 text-left text-sm font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-3"
+              >
+                <div className="bg-blue-100 p-2 rounded-lg text-blue-600">
+                  <FileText className="w-4 h-4" />
+                </div>
+                Procuração
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm max-w-4xl">

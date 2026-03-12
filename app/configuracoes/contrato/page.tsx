@@ -4,13 +4,14 @@ import { useState, useEffect } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import { FileText, Save, RotateCcw, Eye, Info, CheckCircle2, AlertCircle, Loader2, ChevronRight } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { ContractService, DEFAULT_CONTRACT_TEMPLATE, ContractTemplate, CONTRACT_PRESETS } from '@/lib/contractService';
+import { ContractService, DEFAULT_CONTRACT_TEMPLATE, DEFAULT_RESCISAO_TEMPLATE, DEFAULT_PROCURACAO_TEMPLATE, ContractTemplate, CONTRACT_PRESETS } from '@/lib/contractService';
 import { supabase } from '@/lib/supabase';
 import RichTextEditor, { RichTextEditorHandle } from '@/components/RichTextEditor';
 import { useRef } from 'react';
 
 export default function ContratoConfigPage() {
   const { session } = useAuth();
+  const [docType, setDocType] = useState<'CONTRATO' | 'RESCISAO' | 'PROCURACAO'>('CONTRATO');
   const [template, setTemplate] = useState<ContractTemplate | null>(null);
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(true);
@@ -40,14 +41,25 @@ export default function ContratoConfigPage() {
   useEffect(() => {
     if (!session?.autoescolaId) return;
     loadTemplate();
-  }, [session?.autoescolaId]);
+  }, [session?.autoescolaId, docType]);
 
   const loadTemplate = async () => {
     try {
       setLoading(true);
-      const data = await ContractService.getTemplate(session!.autoescolaId!);
+      const data = await ContractService.getTemplate(session!.autoescolaId!, docType);
       setTemplate(data);
-      setContent(data?.conteudo_html || DEFAULT_CONTRACT_TEMPLATE);
+      
+      if (data?.conteudo_html) {
+        setContent(data.conteudo_html);
+      } else {
+        // Fallback para os templates padrão
+        const defaults = {
+          CONTRATO: DEFAULT_CONTRACT_TEMPLATE,
+          RESCISAO: DEFAULT_RESCISAO_TEMPLATE,
+          PROCURACAO: DEFAULT_PROCURACAO_TEMPLATE
+        };
+        setContent(defaults[docType]);
+      }
     } catch (error) {
       console.error('Erro ao carregar template:', error);
     } finally {
@@ -60,8 +72,8 @@ export default function ContratoConfigPage() {
     setSaving(true);
     setMsg(null);
     try {
-      await ContractService.saveTemplate(session.autoescolaId, content);
-      setMsg({ type: 'success', text: 'Modelo de contrato salvo com sucesso!' });
+      await ContractService.saveTemplate(session.autoescolaId, content, docType);
+      setMsg({ type: 'success', text: 'Modelo salvo com sucesso!' });
       setTimeout(() => setMsg(null), 3000);
     } catch (error: any) {
       setMsg({ type: 'error', text: 'Erro ao salvar: ' + error.message });
@@ -71,12 +83,17 @@ export default function ContratoConfigPage() {
   };
 
   const handleReset = async () => {
-    if (!confirm('Tem certeza que deseja restaurar o modelo padrão? Todas as suas personalizações serão perdidas.')) return;
+    if (!confirm('Tem certeza que deseja restaurar o modelo padrão para este tipo de documento?')) return;
     if (!session?.autoescolaId) return;
     setResetting(true);
     try {
-      await ContractService.resetTemplate(session.autoescolaId);
-      setContent(DEFAULT_CONTRACT_TEMPLATE);
+      await ContractService.resetTemplate(session.autoescolaId, docType);
+      const defaults = {
+        CONTRATO: DEFAULT_CONTRACT_TEMPLATE,
+        RESCISAO: DEFAULT_RESCISAO_TEMPLATE,
+        PROCURACAO: DEFAULT_PROCURACAO_TEMPLATE
+      };
+      setContent(defaults[docType]);
       setMsg({ type: 'success', text: 'Modelo padrão restaurado com sucesso!' });
       setTimeout(() => setMsg(null), 3000);
     } catch (error: any) {
@@ -115,8 +132,8 @@ export default function ContratoConfigPage() {
               <FileText className="w-5 h-5" />
               <span>Gestão de Documentos</span>
             </div>
-            <h1 className="text-4xl font-extrabold text-slate-900 leading-none">Modelo de Contrato</h1>
-            <p className="text-slate-500 mt-3 text-lg">Personalize o contrato padrão que seus alunos assinarão.</p>
+            <h1 className="text-4xl font-extrabold text-slate-900 leading-none">Modelos de Documentos</h1>
+            <p className="text-slate-500 mt-3 text-lg">Personalize os contratos, termos e procurações.</p>
           </div>
           
           <div className="flex items-center gap-3">
@@ -137,6 +154,34 @@ export default function ContratoConfigPage() {
               Salvar Alterações
             </button>
           </div>
+        </div>
+
+        {/* Tabs Section */}
+        <div className="flex items-center gap-2 mb-8 bg-slate-100 p-2 rounded-2xl w-fit">
+          <button
+            onClick={() => setDocType('CONTRATO')}
+            className={`px-6 py-3 rounded-xl text-sm font-bold transition-all ${
+              docType === 'CONTRATO' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            Contrato Padrão
+          </button>
+          <button
+            onClick={() => setDocType('RESCISAO')}
+            className={`px-6 py-3 rounded-xl text-sm font-bold transition-all ${
+              docType === 'RESCISAO' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            Termo de Rescisão
+          </button>
+          <button
+            onClick={() => setDocType('PROCURACAO')}
+            className={`px-6 py-3 rounded-xl text-sm font-bold transition-all ${
+              docType === 'PROCURACAO' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            Procuração
+          </button>
         </div>
 
         {msg && (
