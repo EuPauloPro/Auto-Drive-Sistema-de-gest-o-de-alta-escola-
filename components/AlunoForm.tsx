@@ -145,6 +145,9 @@ export default function AlunoForm({ initialData, onSubmit, onCancel }: AlunoForm
             <option value="A">Categoria A</option>
             <option value="B">Categoria B</option>
             <option value="AB">Categoria AB</option>
+            <option value="C">Categoria C</option>
+            <option value="D">Categoria D</option>
+            <option value="E">Categoria E</option>
           </select>
         </div>
 

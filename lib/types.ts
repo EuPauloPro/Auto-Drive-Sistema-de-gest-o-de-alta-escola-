@@ -1,4 +1,4 @@
-export type CategoriaCNH = 'A' | 'B' | 'AB';
+export type CategoriaCNH = 'A' | 'B' | 'AB' | 'C' | 'D' | 'E';
 export type StatusAluno = 'Ativo' | 'Inativo' | 'Concluído';
 
 export interface Aluno {

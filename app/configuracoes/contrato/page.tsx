@@ -29,7 +29,7 @@ export default function ContratoConfigPage() {
     { key: '{{data_nascimento}}', desc: 'Data de nascimento' },
     { key: '{{telefone}}', desc: 'Telefone do aluno' },
     { key: '{{endereco}}', desc: 'Endereço residencial' },
-    { key: '{{categoria_cnh}}', desc: 'Categoria (A, B, AB)' },
+    { key: '{{categoria_cnh}}', desc: 'Categoria (A, B, AB, C, D, E)' },
     { key: '{{valor_curso}}', desc: 'Valor total do curso' },
     { key: '{{data_contrato}}', desc: 'Data de hoje (extenso)' },
     { key: '{{nome_autoescola}}', desc: 'Nome da sua autoescola' },
